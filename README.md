@@ -1,3 +1,34 @@
+# udemy-cmp-recipe — Udemy 講座「Compose Multiplatform レシピ探索アプリ」リファレンス実装
+
+このリポジトリは Udemy 講座の**完成版リファレンス実装**です。`main` の最新コミットが
+講座の到達点にあたります。
+
+## 段階的チェックアウトには使えません
+
+**過去のコミットを「講座の進行に対応した途中経過」として使わないでください。**
+`#38`（AGP 9 / Gradle 9 対応）でプロジェクト構成を大きく作り替えたため、
+`#1`〜`#37` は現在の講座が教える構成と一致しません。
+
+| | `#1`〜`#37` | `#38` 以降（現在の `main`） |
+|---|---|---|
+| モジュール構成 | 単一モジュール `composeApp/` | `shared/` + `androidApp/` + `desktopApp/` |
+| 講座との整合 | ✗ 不一致 | ✓ 一致 |
+
+AGP 9 では `com.android.application` プラグインを Kotlin Multiplatform プラグインと
+同一モジュールに適用できなくなったため、講座・リファレンス実装ともに複数モジュール構成を
+採用しています。
+
+さらに `#1`〜`#37` には、そのままチェックアウトしても**アプリは起動するが画像が表示されない**
+区間があります。Coil3 は `#5` で導入されますが、画像取得に必要な Ktor エンジンは `#16`、
+Android の `INTERNET` パーミッションは `#24` まで入りません。**画面にエラーが出ないため
+原因が分かりにくい**点に注意してください。講座本編では Coil3 の導入と同時に
+両方を設定する手順を案内しています（受講資料「Coil3・Ktor 依存関係の追加」）。
+
+過去の状態からスクリーンショットを撮る等の目的で古いコミットをビルドする場合は、
+上記2点を必ず考慮してください。
+
+---
+
 This is a Kotlin Multiplatform project targeting Android, iOS, Desktop (JVM).
 
 * [/shared](./shared/src) is for code that will be shared across all targets.
