@@ -12,21 +12,16 @@ class MealRepositoryImpl(
     private val remoteDataSource: RemoteDataSource,
     private val favoriteMealDao: FavoriteMealDao,
 ) : MealRepository {
-    override suspend fun getCategories(): List<Category> =
-        remoteDataSource.getCategories()
+    override suspend fun getCategories(): List<Category> = remoteDataSource.getCategories()
 
     override suspend fun getMealsByCategory(category: String): List<Meal> =
         remoteDataSource.getMealsByCategory(category)
 
-    override suspend fun getMealDetail(idMeal: String): MealDetail? =
-        remoteDataSource.getMealDetail(idMeal)
+    override suspend fun getMealDetail(idMeal: String): MealDetail? = remoteDataSource.getMealDetail(idMeal)
 
-    override fun getFavorites(): Flow<List<FavoriteMeal>> =
-        favoriteMealDao.getAll()
+    override fun getFavorites(): Flow<List<FavoriteMeal>> = favoriteMealDao.getAll()
 
-    override suspend fun addFavorite(meal: FavoriteMeal) =
-        favoriteMealDao.insert(meal)
+    override suspend fun addFavorite(meal: FavoriteMeal) = favoriteMealDao.insert(meal)
 
-    override suspend fun removeFavorite(meal: FavoriteMeal) =
-        favoriteMealDao.delete(meal)
+    override suspend fun removeFavorite(meal: FavoriteMeal) = favoriteMealDao.delete(meal)
 }

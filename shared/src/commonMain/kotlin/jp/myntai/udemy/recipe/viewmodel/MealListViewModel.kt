@@ -14,10 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class MealListViewModel(
-    savedStateHandle: SavedStateHandle,
-    private val repository: MealRepository,
-) : ViewModel() {
+class MealListViewModel(savedStateHandle: SavedStateHandle, private val repository: MealRepository) : ViewModel() {
 
     val category: String = savedStateHandle.toRoute<MealList>().category
 

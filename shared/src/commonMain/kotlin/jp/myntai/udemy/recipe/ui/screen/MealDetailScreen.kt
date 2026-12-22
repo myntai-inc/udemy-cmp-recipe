@@ -92,6 +92,7 @@ fun MealDetailScreen(
                     CircularProgressIndicator()
                 }
             }
+
             is UIState.Error -> {
                 ErrorContent(
                     message = uiState.message,
@@ -99,6 +100,7 @@ fun MealDetailScreen(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
                 )
             }
+
             is UIState.Success -> {
                 val meal = uiState.data
                 Column(

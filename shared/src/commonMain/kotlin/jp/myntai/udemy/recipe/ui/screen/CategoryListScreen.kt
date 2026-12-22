@@ -47,6 +47,7 @@ fun CategoryListScreen(
                     CircularProgressIndicator()
                 }
             }
+
             is UIState.Error -> {
                 ErrorContent(
                     message = uiState.message,
@@ -54,6 +55,7 @@ fun CategoryListScreen(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
                 )
             }
+
             is UIState.Success -> {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),

@@ -62,6 +62,7 @@ fun MealListScreen(
                     CircularProgressIndicator()
                 }
             }
+
             is UIState.Error -> {
                 ErrorContent(
                     message = uiState.message,
@@ -69,6 +70,7 @@ fun MealListScreen(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
                 )
             }
+
             is UIState.Success -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),

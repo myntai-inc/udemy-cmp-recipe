@@ -12,17 +12,22 @@ fun Exception.toUserFriendlyMessage(): String = when (this) {
     // generic IOException branch below.
     is ConnectTimeoutException,
     is SocketTimeoutException,
-    is HttpRequestTimeoutException ->
+    is HttpRequestTimeoutException,
+    ->
         "Connection timed out. Please try again."
+
     is ClientRequestException ->
         "Request failed. Please try again."
+
     is ServerResponseException ->
         "Server error. Please try again later."
+
     // Ktor surfaces low-level network failures (no connectivity, host unreachable,
     // socket errors) as kotlinx.io.IOException on every engine. On JVM/Android this
     // also covers java.io.UnknownHostException, since IOException is a typealias there.
     is IOException ->
         "No internet connection. Please check your network."
+
     else ->
         message ?: "An unexpected error occurred."
 }

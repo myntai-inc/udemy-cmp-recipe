@@ -43,6 +43,7 @@ fun FavoritesScreen(
                     CircularProgressIndicator()
                 }
             }
+
             is UIState.Error -> {
                 Box(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
@@ -51,6 +52,7 @@ fun FavoritesScreen(
                     Text(text = uiState.message)
                 }
             }
+
             is UIState.Success -> {
                 if (uiState.data.isEmpty()) {
                     Box(

@@ -19,17 +19,14 @@ import jp.myntai.udemy.recipe.navigation.MealList
 import org.jetbrains.compose.resources.vectorResource
 
 @Composable
-fun BottomNavigationBar(
-    navController: NavController,
-    modifier: Modifier = Modifier,
-) {
+fun BottomNavigationBar(navController: NavController, modifier: Modifier = Modifier) {
     val currentBackStackEntry = navController.currentBackStackEntryAsState().value
     val currentDestination = currentBackStackEntry?.destination
 
     NavigationBar(modifier = modifier) {
         NavigationBarItem(
-            selected = currentDestination?.hasRoute(CategoryList::class) == true
-                || currentDestination?.hasRoute(MealList::class) == true,
+            selected = currentDestination?.hasRoute(CategoryList::class) == true ||
+                currentDestination?.hasRoute(MealList::class) == true,
             onClick = {
                 navController.navigate(CategoryList) {
                     popUpTo(navController.graph.findStartDestination().id) {

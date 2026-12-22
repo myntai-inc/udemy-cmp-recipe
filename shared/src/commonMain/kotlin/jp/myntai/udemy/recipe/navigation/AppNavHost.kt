@@ -21,10 +21,7 @@ import jp.myntai.udemy.recipe.viewmodel.UIState
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun AppNavHost(
-    navController: NavHostController,
-    modifier: Modifier = Modifier,
-) {
+fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
     NavHost(
         navController = navController,
         startDestination = CategoryList,

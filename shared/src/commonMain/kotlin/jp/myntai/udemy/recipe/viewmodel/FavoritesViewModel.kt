@@ -15,7 +15,9 @@ class FavoritesViewModel(private val repository: MealRepository) : ViewModel() {
     val favoritesState: StateFlow<UIState<List<FavoriteMeal>>> =
         repository.getFavorites()
             .map<List<FavoriteMeal>, UIState<List<FavoriteMeal>>> { UIState.Success(it) }
-            .catch { emit(UIState.Error((it as? Exception)?.toUserFriendlyMessage() ?: "An unexpected error occurred.")) }
+            .catch {
+                emit(UIState.Error((it as? Exception)?.toUserFriendlyMessage() ?: "An unexpected error occurred."))
+            }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),

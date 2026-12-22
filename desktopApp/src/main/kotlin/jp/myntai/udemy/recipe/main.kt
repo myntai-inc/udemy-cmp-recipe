@@ -7,11 +7,11 @@ import jp.myntai.udemy.recipe.di.initKoin
 fun main() {
     initKoin()
     application {
-    Window(
-        onCloseRequest = ::exitApplication,
-        title = "CmpRecipe",
-    ) {
-        App()
-    }
+        Window(
+            onCloseRequest = ::exitApplication,
+            title = "CmpRecipe",
+        ) {
+            App()
+        }
     }
 }

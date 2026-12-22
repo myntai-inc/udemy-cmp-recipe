@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import jp.myntai.udemy.recipe.data.model.FavoriteMeal
 import jp.myntai.udemy.recipe.data.model.MealDetail
-import jp.myntai.udemy.recipe.navigation.MealDetail as MealDetailRoute
 import jp.myntai.udemy.recipe.repository.MealRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -17,11 +16,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import jp.myntai.udemy.recipe.navigation.MealDetail as MealDetailRoute
 
-class MealDetailViewModel(
-    savedStateHandle: SavedStateHandle,
-    private val repository: MealRepository,
-) : ViewModel() {
+class MealDetailViewModel(savedStateHandle: SavedStateHandle, private val repository: MealRepository) : ViewModel() {
 
     // The destination owns its input: read the typed nav route from the handle
     // instead of having the NavHost push the id in through a LaunchedEffect.

@@ -16,12 +16,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 
 @Composable
-fun CategoryCard(
-    categoryName: String,
-    categoryImageUrl: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
+fun CategoryCard(categoryName: String, categoryImageUrl: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
         onClick = onClick,
         modifier = modifier,
