@@ -58,15 +58,15 @@ class FavoritesViewModelTest {
 
     @Test
     fun `sorts favorites by meal name, ignoring case`() = runTest {
-        repository.addFavorite(FavoriteMeal(idMeal = "1", strMeal = "teriyaki Chicken", strMealThumb = "t"))
+        repository.addFavorite(FavoriteMeal(idMeal = "1", strMeal = "Teriyaki Chicken", strMealThumb = "t"))
         repository.addFavorite(FavoriteMeal(idMeal = "2", strMeal = "Beef Pie", strMealThumb = "b"))
-        repository.addFavorite(FavoriteMeal(idMeal = "3", strMeal = "Apple Crumble", strMealThumb = "a"))
+        repository.addFavorite(FavoriteMeal(idMeal = "3", strMeal = "apple Crumble", strMealThumb = "a"))
         val viewModel = FavoritesViewModel(repository)
 
         viewModel.favoritesState.test {
             val state = awaitItem()
             assertIs<UIState.Success<List<FavoriteMeal>>>(state)
-            assertEquals(listOf("Apple Crumble", "Beef Pie", "teriyaki Chicken"), state.data.map { it.strMeal })
+            assertEquals(listOf("apple Crumble", "Beef Pie", "Teriyaki Chicken"), state.data.map { it.strMeal })
         }
     }
 }
