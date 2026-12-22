@@ -21,7 +21,9 @@ All course branches are long-lived and are never merged into `main`.
 | `course/claude-code-s5-all-answer` | `-all` | S5-7 (answer) | The five fixes |
 | `course/claude-code-s6-complete` | reference | S6 | Search history, for learners to compare with their own result |
 
-To read a seeded mistake as a diff: `git diff course/claude-code-reference...course/claude-code-s5-q1`.
+To read a seeded mistake as a diff: `git diff origin/course/claude-code-reference...origin/course/claude-code-s5-q1`.
+To read its fix: `git diff origin/course/claude-code-s5-q1 origin/course/claude-code-s5-q1-answer`.
+A fresh clone has only the branch you switched to as a local branch, so `git diff` needs the `origin/` prefix; `git switch` does not.
 
 ## Gradle tasks
 
