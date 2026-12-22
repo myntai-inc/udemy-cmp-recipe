@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import jp.myntai.udemy.recipe.data.model.Meal
 import jp.myntai.udemy.recipe.repository.FakeMealRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -167,5 +168,28 @@ class MealListViewModelTest {
         val state = viewModel.mealsState.value
         assertIs<UIState.Success<List<Meal>>>(state)
         assertEquals(testMeals, state.data)
+    }
+
+    @Test
+    fun `a late result of an earlier category does not replace the selected one`() = runTest {
+        val chicken =
+            listOf(Meal(idMeal = "20", strMeal = "Chicken Curry", strMealThumb = "https://example.com/20.png"))
+        val seafood = listOf(Meal(idMeal = "30", strMeal = "Fish Pie", strMealThumb = "https://example.com/30.png"))
+        repository.mealsByCategory = mapOf("Chicken" to chicken, "Seafood" to seafood)
+        val chickenGate = CompletableDeferred<Unit>()
+        repository.mealsGates["Chicken"] = chickenGate
+        val viewModel = createViewModel("Beef")
+        advanceUntilIdle()
+
+        viewModel.selectCategory("Chicken") // slow
+        viewModel.selectCategory("Seafood") // fast
+        advanceUntilIdle()
+        chickenGate.complete(Unit) // the Chicken result arrives last
+        advanceUntilIdle()
+
+        assertEquals("Seafood", viewModel.selectedCategory.value)
+        val state = viewModel.mealsState.value
+        assertIs<UIState.Success<List<Meal>>>(state)
+        assertEquals(seafood, state.data)
     }
 }
