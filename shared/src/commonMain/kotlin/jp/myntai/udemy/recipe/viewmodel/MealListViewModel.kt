@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -39,6 +40,16 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = UIState.Loading,
         )
+
+    /** Keys (see [favoriteKey]) of the meals saved as favorites, for the mark in the list. */
+    val favoriteKeys: StateFlow<Set<String>> =
+        repository.getFavorites()
+            .map { favorites -> favorites.map { it.strMeal }.toSet() }
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5_000),
+                initialValue = emptySet(),
+            )
 
     private var loadMealsJob: Job? = null
 
@@ -71,3 +82,6 @@ private fun List<Meal>.filterByName(query: String): List<Meal> {
     if (keyword.isEmpty()) return this
     return filter { it.strMeal.contains(keyword, ignoreCase = true) }
 }
+
+/** The key a meal is matched against [MealListViewModel.favoriteKeys] with. */
+fun Meal.favoriteKey(): String = strMeal

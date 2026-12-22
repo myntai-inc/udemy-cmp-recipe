@@ -27,6 +27,7 @@ import jp.myntai.udemy.recipe.data.model.Meal
 import jp.myntai.udemy.recipe.ui.component.ErrorContent
 import jp.myntai.udemy.recipe.ui.component.MealListItem
 import jp.myntai.udemy.recipe.viewmodel.UIState
+import jp.myntai.udemy.recipe.viewmodel.favoriteKey
 import org.jetbrains.compose.resources.vectorResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +36,7 @@ fun MealListScreen(
     uiState: UIState<List<Meal>>,
     title: String,
     searchQuery: String,
+    favoriteKeys: Set<String>,
     onSearchQueryChange: (String) -> Unit,
     onMealClick: (String) -> Unit,
     onBackClick: () -> Unit,
@@ -91,7 +93,13 @@ fun MealListScreen(
                     ) {
                         items(uiState.data, key = { it.idMeal }) { meal ->
                             MealListItem(
-                                mealName = meal.strMeal,
+                                mealName = if (meal.favoriteKey() in
+                                    favoriteKeys
+                                ) {
+                                    "★ ${meal.strMeal}"
+                                } else {
+                                    meal.strMeal
+                                },
                                 mealImageUrl = meal.strMealThumb,
                                 onClick = { onMealClick(meal.idMeal) },
                                 modifier = Modifier.fillMaxWidth(),

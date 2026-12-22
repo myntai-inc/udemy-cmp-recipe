@@ -2,6 +2,7 @@ package jp.myntai.udemy.recipe.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import jp.myntai.udemy.recipe.data.model.FavoriteMeal
 import jp.myntai.udemy.recipe.data.model.Meal
 import jp.myntai.udemy.recipe.repository.FakeMealRepository
 import kotlinx.coroutines.Dispatchers
@@ -152,5 +153,19 @@ class MealListViewModelTest {
         val viewModel = createViewModel()
 
         assertEquals(emptyList(), filteredNamesFor(viewModel, "chicken"))
+    }
+
+    @Test
+    fun `marks the meals saved as favorites`() = runTest {
+        repository.mealsToReturn = searchMeals
+        repository.addFavorite(
+            FavoriteMeal(idMeal = "2", strMeal = "Beef Stew", strMealThumb = "https://example.com/2.png"),
+        )
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.favoriteKeys.collect {} }
+        advanceUntilIdle()
+
+        val marked = searchMeals.filter { it.favoriteKey() in viewModel.favoriteKeys.value }
+        assertEquals(listOf("Beef Stew"), marked.map { it.strMeal })
     }
 }
