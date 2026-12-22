@@ -68,16 +68,8 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
 
     fun selectCategory(name: String) {
         _selectedCategory.value = name
-        viewModelScope.launch {
-            _mealsState.value = UIState.Loading
-            try {
-                _mealsState.value = UIState.Success(repository.getMealsByCategory(name))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _mealsState.value = UIState.Error(e.toUserFriendlyMessage())
-            }
-        }
+        // loadMeals() cancels the previous load, so a late result cannot replace this one.
+        loadMeals()
     }
 
     private fun loadCategoryNames() {
