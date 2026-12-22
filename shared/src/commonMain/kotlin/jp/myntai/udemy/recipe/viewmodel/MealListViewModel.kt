@@ -7,7 +7,6 @@ import androidx.navigation.toRoute
 import jp.myntai.udemy.recipe.data.model.Meal
 import jp.myntai.udemy.recipe.navigation.MealList
 import jp.myntai.udemy.recipe.repository.MealRepository
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -54,14 +53,8 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
         loadMealsJob?.cancel()
         loadMealsJob = viewModelScope.launch {
             _mealsState.value = UIState.Loading
-            try {
-                val meals = repository.getMealsByCategory(category)
-                _mealsState.value = UIState.Success(meals)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _mealsState.value = UIState.Error(e.toUserFriendlyMessage())
-            }
+            val meals = runCatching { repository.getMealsByCategory(category) }.getOrDefault(emptyList())
+            _mealsState.value = UIState.Success(meals)
         }
     }
 }
