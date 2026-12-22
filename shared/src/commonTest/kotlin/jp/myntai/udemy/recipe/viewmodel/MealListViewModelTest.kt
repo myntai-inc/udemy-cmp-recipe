@@ -115,14 +115,11 @@ class MealListViewModelTest {
     }
 
     @Test
-    fun `search shows the meals that match the query`() = runTest {
+    fun `empty search query shows every meal`() = runTest {
         repository.mealsToReturn = searchMeals
         val viewModel = createViewModel()
 
-        for (query in listOf("", "   ", "bEEF", "ste", "chicken")) {
-            val expected = searchMeals.filter { it.matches(query) }.map { it.strMeal }
-            assertEquals(expected, filteredNamesFor(viewModel, query))
-        }
+        assertEquals(listOf("Beef Pie", "Beef Stew", "Pork Roast"), filteredNamesFor(viewModel, ""))
     }
 
     @Test
@@ -130,6 +127,30 @@ class MealListViewModelTest {
         repository.mealsToReturn = searchMeals
         val viewModel = createViewModel()
 
-        viewModel.onSearchQueryChange("   ")
+        assertEquals(listOf("Beef Pie", "Beef Stew", "Pork Roast"), filteredNamesFor(viewModel, "   "))
+    }
+
+    @Test
+    fun `search ignores letter case`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val viewModel = createViewModel()
+
+        assertEquals(listOf("Beef Pie", "Beef Stew"), filteredNamesFor(viewModel, "bEEF"))
+    }
+
+    @Test
+    fun `search matches part of the name`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val viewModel = createViewModel()
+
+        assertEquals(listOf("Beef Stew"), filteredNamesFor(viewModel, "ste"))
+    }
+
+    @Test
+    fun `search with no match shows an empty list`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val viewModel = createViewModel()
+
+        assertEquals(emptyList(), filteredNamesFor(viewModel, "chicken"))
     }
 }
