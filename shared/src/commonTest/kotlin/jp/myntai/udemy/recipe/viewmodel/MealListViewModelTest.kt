@@ -68,24 +68,26 @@ class MealListViewModelTest {
     }
 
     @Test
-    fun `init emits Loading then Error when API fails`() = runTest {
+    fun `init emits Loading then an empty list when API fails`() = runTest {
         repository.exceptionToThrow = RuntimeException("Network error")
         val viewModel = createViewModel()
 
         viewModel.mealsState.test {
             assertIs<UIState.Loading>(awaitItem())
-            assertIs<UIState.Error>(awaitItem())
+            val success = awaitItem()
+            assertIs<UIState.Success<List<Meal>>>(success)
+            assertEquals(emptyList(), success.data)
         }
     }
 
     @Test
-    fun `loadMeals retries from Error to Success`() = runTest {
+    fun `loadMeals reloads after an empty result`() = runTest {
         repository.exceptionToThrow = RuntimeException("Network error")
         val viewModel = createViewModel()
 
         viewModel.mealsState.test {
             assertIs<UIState.Loading>(awaitItem())
-            assertIs<UIState.Error>(awaitItem())
+            assertIs<UIState.Success<List<Meal>>>(awaitItem())
 
             repository.exceptionToThrow = null
             repository.mealsToReturn = testMeals

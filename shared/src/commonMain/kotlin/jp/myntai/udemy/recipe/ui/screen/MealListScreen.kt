@@ -102,6 +102,12 @@ fun MealListScreen(
                             )
                         }
                     }
+                    if (uiState.data.isEmpty()) {
+                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(text = "No meals in this category")
+                        }
+                        return@Column
+                    }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(12.dp),
