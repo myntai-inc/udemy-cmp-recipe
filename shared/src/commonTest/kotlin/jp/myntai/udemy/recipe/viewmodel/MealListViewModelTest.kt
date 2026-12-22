@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import jp.myntai.udemy.recipe.data.model.Meal
 import jp.myntai.udemy.recipe.repository.FakeMealRepository
+import jp.myntai.udemy.recipe.repository.SearchHistory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -43,8 +44,8 @@ class MealListViewModelTest {
 
     // The ViewModel reads its category from the SavedStateHandle (typed nav route)
     // and loads in init, mirroring how Koin/Navigation provide it at runtime.
-    private fun createViewModel(category: String = "Beef") =
-        MealListViewModel(SavedStateHandle(mapOf("category" to category)), repository)
+    private fun createViewModel(category: String = "Beef", searchHistory: SearchHistory = SearchHistory()) =
+        MealListViewModel(SavedStateHandle(mapOf("category" to category)), repository, searchHistory)
 
     @Test
     fun `exposes category from the saved state handle`() = runTest {
@@ -152,5 +153,51 @@ class MealListViewModelTest {
         val viewModel = createViewModel()
 
         assertEquals(emptyList(), filteredNamesFor(viewModel, "chicken"))
+    }
+
+    @Test
+    fun `onSearch records the submitted query`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onSearchQueryChange(" beef ")
+        viewModel.onSearch()
+
+        assertEquals(listOf("beef"), viewModel.recentQueries.value)
+    }
+
+    @Test
+    fun `typing alone does not record a query`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onSearchQueryChange("b")
+        viewModel.onSearchQueryChange("be")
+
+        assertEquals(emptyList(), viewModel.recentQueries.value)
+    }
+
+    @Test
+    fun `selecting a recent query searches it again and moves it to the front`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val history = SearchHistory()
+        history.record("pork")
+        history.record("stew")
+        val viewModel = createViewModel(searchHistory = history)
+
+        viewModel.onRecentQuerySelect("pork")
+
+        assertEquals(listOf("Pork Roast"), filteredNamesFor(viewModel, viewModel.searchQuery.value))
+        assertEquals(listOf("pork", "stew"), viewModel.recentQueries.value)
+    }
+
+    @Test
+    fun `the history is shared between meal lists`() = runTest {
+        val history = SearchHistory()
+        val beef = createViewModel("Beef", history)
+        val chicken = createViewModel("Chicken", history)
+
+        beef.onSearchQueryChange("pie")
+        beef.onSearch()
+
+        assertEquals(listOf("pie"), chicken.recentQueries.value)
     }
 }

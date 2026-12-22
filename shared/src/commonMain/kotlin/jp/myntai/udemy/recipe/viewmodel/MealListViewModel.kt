@@ -7,6 +7,7 @@ import androidx.navigation.toRoute
 import jp.myntai.udemy.recipe.data.model.Meal
 import jp.myntai.udemy.recipe.navigation.MealList
 import jp.myntai.udemy.recipe.repository.MealRepository
+import jp.myntai.udemy.recipe.repository.SearchHistory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class MealListViewModel(savedStateHandle: SavedStateHandle, private val repository: MealRepository) : ViewModel() {
+class MealListViewModel(
+    savedStateHandle: SavedStateHandle,
+    private val repository: MealRepository,
+    private val searchHistory: SearchHistory,
+) : ViewModel() {
 
     val category: String = savedStateHandle.toRoute<MealList>().category
 
@@ -40,6 +45,9 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
             initialValue = UIState.Loading,
         )
 
+    /** Recent queries, newest first, shared across meal lists. */
+    val recentQueries: StateFlow<List<String>> = searchHistory.queries
+
     private var loadMealsJob: Job? = null
 
     init {
@@ -48,6 +56,16 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
 
     fun onSearchQueryChange(query: String) {
         _searchQuery.value = query
+    }
+
+    /** The user submitted the query (the keyboard's search action): keep it in the history. */
+    fun onSearch() {
+        searchHistory.record(_searchQuery.value)
+    }
+
+    fun onRecentQuerySelect(query: String) {
+        _searchQuery.value = query
+        searchHistory.record(query)
     }
 
     fun loadMeals() {

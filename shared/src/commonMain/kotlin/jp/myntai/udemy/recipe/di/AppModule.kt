@@ -11,6 +11,7 @@ import jp.myntai.udemy.recipe.data.local.getDatabaseBuilder
 import jp.myntai.udemy.recipe.data.remote.RemoteDataSource
 import jp.myntai.udemy.recipe.repository.MealRepository
 import jp.myntai.udemy.recipe.repository.MealRepositoryImpl
+import jp.myntai.udemy.recipe.repository.SearchHistory
 import jp.myntai.udemy.recipe.viewmodel.CategoryListViewModel
 import jp.myntai.udemy.recipe.viewmodel.FavoritesViewModel
 import jp.myntai.udemy.recipe.viewmodel.MealDetailViewModel
@@ -43,8 +44,9 @@ val appModule = module {
     single<FavoriteMealDao> { get<AppDatabase>().favoriteMealDao() }
     single<RemoteDataSource> { RemoteDataSource(get()) }
     single<MealRepository> { MealRepositoryImpl(get(), get()) }
+    single { SearchHistory() }
     viewModel { CategoryListViewModel(get()) }
-    viewModel { MealListViewModel(get(), get()) }
+    viewModel { MealListViewModel(get(), get(), get()) }
     viewModel { MealDetailViewModel(get(), get()) }
     viewModel { FavoritesViewModel(get()) }
 }
