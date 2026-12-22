@@ -94,4 +94,62 @@ class MealListViewModelTest {
             assertEquals(testMeals, success.data)
         }
     }
+
+    private val searchMeals = listOf(
+        Meal(idMeal = "1", strMeal = "Beef Pie", strMealThumb = "https://example.com/1.png"),
+        Meal(idMeal = "2", strMeal = "Beef Stew", strMealThumb = "https://example.com/2.png"),
+        Meal(idMeal = "3", strMeal = "Pork Roast", strMealThumb = "https://example.com/3.png"),
+    )
+
+    private suspend fun MealListViewModel.filteredNamesFor(query: String): List<String> {
+        onSearchQueryChange(query)
+        var names: List<String>? = null
+        filteredMealsState.test {
+            var state = awaitItem()
+            while (state !is UIState.Success) state = awaitItem()
+            names = state.data.map { it.strMeal }
+            cancelAndIgnoreRemainingEvents()
+        }
+        return names!!
+    }
+
+    @Test
+    fun `empty search query shows every meal`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val viewModel = createViewModel()
+
+        assertEquals(listOf("Beef Pie", "Beef Stew", "Pork Roast"), viewModel.filteredNamesFor(""))
+    }
+
+    @Test
+    fun `whitespace-only search query shows every meal`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val viewModel = createViewModel()
+
+        assertEquals(listOf("Beef Pie", "Beef Stew", "Pork Roast"), viewModel.filteredNamesFor("   "))
+    }
+
+    @Test
+    fun `search ignores letter case`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val viewModel = createViewModel()
+
+        assertEquals(listOf("Beef Pie", "Beef Stew"), viewModel.filteredNamesFor("bEEF"))
+    }
+
+    @Test
+    fun `search matches part of the name`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val viewModel = createViewModel()
+
+        assertEquals(listOf("Beef Stew"), viewModel.filteredNamesFor("ste"))
+    }
+
+    @Test
+    fun `search with no match shows an empty list`() = runTest {
+        repository.mealsToReturn = searchMeals
+        val viewModel = createViewModel()
+
+        assertEquals(emptyList(), viewModel.filteredNamesFor("chicken"))
+    }
 }

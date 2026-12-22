@@ -41,10 +41,13 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
 
         composable<MealList> {
             val viewModel = koinViewModel<MealListViewModel>()
-            val mealsState = viewModel.mealsState.collectAsStateWithLifecycle()
+            val mealsState = viewModel.filteredMealsState.collectAsStateWithLifecycle()
+            val searchQuery = viewModel.searchQuery.collectAsStateWithLifecycle()
             MealListScreen(
                 uiState = mealsState.value,
                 title = viewModel.category,
+                searchQuery = searchQuery.value,
+                onSearchQueryChange = viewModel::onSearchQueryChange,
                 onMealClick = { idMeal ->
                     navController.navigate(MealDetail(idMeal))
                 },

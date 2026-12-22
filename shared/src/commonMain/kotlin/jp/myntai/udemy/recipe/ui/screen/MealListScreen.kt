@@ -2,6 +2,7 @@ package jp.myntai.udemy.recipe.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -32,6 +34,8 @@ import org.jetbrains.compose.resources.vectorResource
 fun MealListScreen(
     uiState: UIState<List<Meal>>,
     title: String,
+    searchQuery: String,
+    onSearchQueryChange: (String) -> Unit,
     onMealClick: (String) -> Unit,
     onBackClick: () -> Unit,
     onRetry: () -> Unit,
@@ -72,18 +76,27 @@ fun MealListScreen(
             }
 
             is UIState.Success -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(innerPadding),
-                    contentPadding = PaddingValues(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(uiState.data, key = { it.idMeal }) { meal ->
-                        MealListItem(
-                            mealName = meal.strMeal,
-                            mealImageUrl = meal.strMealThumb,
-                            onClick = { onMealClick(meal.idMeal) },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = onSearchQueryChange,
+                        label = { Text(text = "Search by name") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                    )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(uiState.data, key = { it.idMeal }) { meal ->
+                            MealListItem(
+                                mealName = meal.strMeal,
+                                mealImageUrl = meal.strMealThumb,
+                                onClick = { onMealClick(meal.idMeal) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
                 }
             }
