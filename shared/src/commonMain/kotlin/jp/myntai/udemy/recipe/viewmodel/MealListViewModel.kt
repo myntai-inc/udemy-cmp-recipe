@@ -104,10 +104,11 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
     }
 }
 
-private fun List<Meal>.filterByName(query: String): List<Meal> = filter { it.matches(query) }
-
-/** True when this meal should be shown for [query]. */
-internal fun Meal.matches(query: String): Boolean = query.isEmpty() || strMeal.contains(query, ignoreCase = true)
+private fun List<Meal>.filterByName(query: String): List<Meal> {
+    val keyword = query.trim()
+    if (keyword.isEmpty()) return this
+    return filter { it.strMeal.contains(keyword, ignoreCase = true) }
+}
 
 /** The key a meal is matched against [MealListViewModel.favoriteKeys] with. Meal names are not unique; ids are. */
 fun Meal.favoriteKey(): String = idMeal
