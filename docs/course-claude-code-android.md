@@ -54,8 +54,11 @@ On `course/claude-code-reference` the change is three lines in `FavoritesViewMod
 `FavoritesViewModelTest` already exists on the start branch, so the course's `--tests "*FavoritesViewModelTest"` command runs from the first exercise.
 
 Restoring the start state for S3 (`git switch -c my-s2 && git add -A && git commit …`, then `git switch course/claude-code-start && git switch -c my-s3 && git checkout my-s2 -- CLAUDE.md`) works as written: the S2 code change is gone and `CLAUDE.md` is staged.
-`.claude/settings.local.json` survives the switch, because Claude Code keeps it out of git.
-Permissions a learner allowed during S2 are still in effect in S3.
+`.claude/settings.local.json` survives the switch.
+Claude Code saves a "Yes, and don't ask again" approval there as an `allow` rule, and adds the file to the global git excludes the first time it writes it (Claude Code docs, settings page, checked 2026-12-22).
+So permissions a learner allowed during S2 are still in effect in S3, and can explain an S3 run without prompts.
+`git restore` and `git clean -fd` leave the file too. The same applies between the two S2 demo runs.
+Delete it (`rm -f .claude/settings.local.json`) to start a run without earlier approvals.
 
 ### S4: filter the meal list by name
 
@@ -67,6 +70,15 @@ Removing `trim()` and `ignoreCase` makes three of them fail.
 
 Each mistake comes inside a small feature, the way it would arrive in a real pull request.
 
+| Lecture (section 5 spec) | Branch | Matches the spec's idea? |
+|:--|:--|:--|
+| 5-2 | `-q1` | Different subject: favorite marks in the meal list instead of a selection state |
+| 5-3 | `-q2` | Yes: re-selecting a category. The app had no way to re-select, so the diff adds category chips |
+| 5-4 | `-q3` | Different subject: a favorites limit (read the count, then insert) instead of read, check and write back the whole list |
+| 5-5 | `-q4` | Different screen: the meal list instead of favorites |
+| 5-6 | `-q5` | Yes |
+| 5-7 | `-all` | Yes |
+
 | Branch | Question | Feature in the diff | Mistake | Answer |
 |:--|:--|:--|:--|:--|
 | `-q1` | In what scope is the value unique? | A ★ mark on favorite meals in the list | Favorites are matched by meal **name** | Match by `idMeal`. Test: two meals named "Pancakes", one favorited |
@@ -74,6 +86,8 @@ Each mistake comes inside a small feature, the way it would arrive in a real pul
 | `-q3` | Who can change the value between read and write? | At most 20 favorites | Reads the count, then inserts; another screen can insert in between (21 of 20) | Count and insert in one Room `@Transaction` (`addFavoriteIfBelow`). Test: two detail screens add while a write is in flight |
 | `-q4` | What does the caller do with the empty value on failure? | "No meals in this category" message | `runCatching { … }.getOrDefault(emptyList())`: a network error shows as "no meals" with no retry. The diff also rewrites two existing tests to expect the empty list | Restore the `Error` state and the original tests |
 | `-q5` | What does the test actually check? | Extract the search match into `Meal.matches()`, table-driven tests | `trim()` is lost: a whitespace-only query hides every meal. The new test computes its expectation with `matches()` itself, and the whitespace test has no assertion | Restore `trim()` and the literal-value tests |
+
+`-q2` also ignores a failure to load the category names (the chips stay empty). That is a deliberate fallback, but learners may flag it under question 4. Accept it as a good catch.
 
 Every answer's test was run against the seeded branch and fails there, then passes on the answer branch.
 The fake repository gained two test hooks for this: a per-category gate on `getMealsByCategory` (q2) and a gate on favorite writes (q3).
@@ -100,6 +114,7 @@ The course's advice holds: learners run the first build themselves before asking
 ## Not checked here
 
 - The sandbox table in S3 (four conditions with and without a Gradle daemon). It needs an interactive Claude Code session with the sandbox enabled.
-- Whether `Bash(./gradlew :shared:jvmTest *)` also matches the command with no arguments.
+- Whether `Bash(./gradlew :shared:jvmTest *)` also matches the command with no arguments. The permissions docs say a trailing ` *` matches the bare command; not run here.
 - Running the S4 comparison (a one-line request against one with completion criteria) on this repository.
+- The combined `-all-answer` tests on `-all`: they need `addFavoriteIfBelow`, which `-all` does not have. Each answer was checked on its own `-qN` branch.
 - The iOS targets. Only the JVM and Android targets were compiled.
