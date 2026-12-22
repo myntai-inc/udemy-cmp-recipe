@@ -23,6 +23,9 @@ class FakeMealRepository : MealRepository {
 
     var exceptionToThrow: Exception? = null
     var addFavoriteException: Exception? = null
+
+    /** When set, a favorite write waits for it before landing, like a slow database write. */
+    var addFavoriteGate: CompletableDeferred<Unit>? = null
     var removeFavoriteException: Exception? = null
 
     private val _favorites = MutableStateFlow<List<FavoriteMeal>>(emptyList())
@@ -47,7 +50,17 @@ class FakeMealRepository : MealRepository {
 
     override suspend fun addFavorite(meal: FavoriteMeal) {
         addFavoriteException?.let { throw it }
+        addFavoriteGate?.await()
         _favorites.value = _favorites.value + meal
+    }
+
+    override suspend fun addFavoriteIfBelow(meal: FavoriteMeal, limit: Int): Boolean {
+        addFavoriteException?.let { throw it }
+        addFavoriteGate?.await()
+        // Check and write without suspending in between, like the DAO's transaction.
+        if (_favorites.value.size >= limit) return false
+        _favorites.value = _favorites.value + meal
+        return true
     }
 
     override suspend fun removeFavorite(meal: FavoriteMeal) {

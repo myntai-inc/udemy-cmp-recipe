@@ -23,5 +23,8 @@ class MealRepositoryImpl(
 
     override suspend fun addFavorite(meal: FavoriteMeal) = favoriteMealDao.insert(meal)
 
+    override suspend fun addFavoriteIfBelow(meal: FavoriteMeal, limit: Int): Boolean =
+        favoriteMealDao.insertIfBelow(meal, limit)
+
     override suspend fun removeFavorite(meal: FavoriteMeal) = favoriteMealDao.delete(meal)
 }

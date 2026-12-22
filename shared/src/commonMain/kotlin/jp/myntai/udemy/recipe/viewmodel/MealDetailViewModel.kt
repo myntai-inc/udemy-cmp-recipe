@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -80,12 +79,10 @@ class MealDetailViewModel(savedStateHandle: SavedStateHandle, private val reposi
                 if (isFavoriteState.value) {
                     repository.removeFavorite(favorite)
                 } else {
-                    val count = repository.getFavorites().first().size
-                    if (count >= MAX_FAVORITES) {
+                    // Count and insert in one transaction: another screen may add in between.
+                    if (!repository.addFavoriteIfBelow(favorite, MAX_FAVORITES)) {
                         _userMessage.value = "You can save up to $MAX_FAVORITES favorites."
-                        return@launch
                     }
-                    repository.addFavorite(favorite)
                 }
             } catch (e: CancellationException) {
                 throw e

@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import jp.myntai.udemy.recipe.data.model.FavoriteMeal
 import jp.myntai.udemy.recipe.data.model.MealDetail
 import jp.myntai.udemy.recipe.repository.FakeMealRepository
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -150,5 +151,27 @@ class MealDetailViewModelTest {
 
         assertEquals(MealDetailViewModel.MAX_FAVORITES, repository.getFavorites().first().size)
         assertEquals("You can save up to 20 favorites.", viewModel.userMessage.value)
+    }
+
+    @Test
+    fun `two screens adding at the same time cannot exceed the limit`() = runTest {
+        repeat(MealDetailViewModel.MAX_FAVORITES - 1) { i ->
+            repository.addFavorite(FavoriteMeal(idMeal = "f$i", strMeal = "Meal $i", strMealThumb = "t"))
+        }
+        val other = testMealDetail.copy(idMeal = "456", strMeal = "Other Meal")
+        repository.mealDetailToReturn = testMealDetail
+        val first = createViewModel("123")
+        val second = createViewModel("456")
+        advanceUntilIdle()
+        val slowWrite = CompletableDeferred<Unit>()
+        repository.addFavoriteGate = slowWrite
+
+        first.toggleFavorite(testMealDetail)
+        second.toggleFavorite(other)
+        advanceUntilIdle()
+        slowWrite.complete(Unit)
+        advanceUntilIdle()
+
+        assertEquals(MealDetailViewModel.MAX_FAVORITES, repository.getFavorites().first().size)
     }
 }
