@@ -92,8 +92,14 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
         loadMealsJob?.cancel()
         loadMealsJob = viewModelScope.launch {
             _mealsState.value = UIState.Loading
-            val meals = runCatching { repository.getMealsByCategory(_selectedCategory.value) }.getOrDefault(emptyList())
-            _mealsState.value = UIState.Success(meals)
+            try {
+                val meals = repository.getMealsByCategory(_selectedCategory.value)
+                _mealsState.value = UIState.Success(meals)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _mealsState.value = UIState.Error(e.toUserFriendlyMessage())
+            }
         }
     }
 }
