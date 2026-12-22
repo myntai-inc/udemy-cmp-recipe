@@ -2,10 +2,12 @@ package jp.myntai.udemy.recipe.viewmodel
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import jp.myntai.udemy.recipe.data.model.FavoriteMeal
 import jp.myntai.udemy.recipe.data.model.MealDetail
 import jp.myntai.udemy.recipe.repository.FakeMealRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -132,5 +134,21 @@ class MealDetailViewModelTest {
 
         viewModel.messageShown()
         assertNull(viewModel.userMessage.value)
+    }
+
+    @Test
+    fun `toggleFavorite refuses to add beyond the limit`() = runTest {
+        repeat(MealDetailViewModel.MAX_FAVORITES) { i ->
+            repository.addFavorite(FavoriteMeal(idMeal = "f$i", strMeal = "Meal $i", strMealThumb = "t"))
+        }
+        repository.mealDetailToReturn = testMealDetail
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        viewModel.toggleFavorite(testMealDetail)
+        advanceUntilIdle()
+
+        assertEquals(MealDetailViewModel.MAX_FAVORITES, repository.getFavorites().first().size)
+        assertEquals("You can save up to 20 favorites.", viewModel.userMessage.value)
     }
 }
