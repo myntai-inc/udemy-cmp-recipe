@@ -44,7 +44,7 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
     /** Keys (see [favoriteKey]) of the meals saved as favorites, for the mark in the list. */
     val favoriteKeys: StateFlow<Set<String>> =
         repository.getFavorites()
-            .map { favorites -> favorites.map { it.strMeal }.toSet() }
+            .map { favorites -> favorites.map { it.idMeal }.toSet() }
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -111,5 +111,5 @@ private fun List<Meal>.filterByName(query: String): List<Meal> = filter { it.mat
 /** True when this meal should be shown for [query]. */
 internal fun Meal.matches(query: String): Boolean = query.isEmpty() || strMeal.contains(query, ignoreCase = true)
 
-/** The key a meal is matched against [MealListViewModel.favoriteKeys] with. */
-fun Meal.favoriteKey(): String = strMeal
+/** The key a meal is matched against [MealListViewModel.favoriteKeys] with. Meal names are not unique; ids are. */
+fun Meal.favoriteKey(): String = idMeal
