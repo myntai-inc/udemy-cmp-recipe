@@ -12,5 +12,8 @@ interface MealRepository {
     suspend fun getMealDetail(idMeal: String): MealDetail?
     fun getFavorites(): Flow<List<FavoriteMeal>>
     suspend fun addFavorite(meal: FavoriteMeal)
+
+    /** Adds [meal] only while there are fewer than [limit] favorites. Returns false when full. */
+    suspend fun addFavoriteIfBelow(meal: FavoriteMeal, limit: Int): Boolean
     suspend fun removeFavorite(meal: FavoriteMeal)
 }
