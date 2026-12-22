@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Room's KSP output calls androidx-internal APIs; that code is generated, not ours. -->
+    <issue id="RestrictedApi">
+        <ignore path="build/generated/**" />
+    </issue>
+</lint>
