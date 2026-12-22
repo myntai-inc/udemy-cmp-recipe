@@ -43,10 +43,12 @@ fun AppNavHost(navController: NavHostController, modifier: Modifier = Modifier) 
             val viewModel = koinViewModel<MealListViewModel>()
             val mealsState = viewModel.filteredMealsState.collectAsStateWithLifecycle()
             val searchQuery = viewModel.searchQuery.collectAsStateWithLifecycle()
+            val favoriteKeys = viewModel.favoriteKeys.collectAsStateWithLifecycle()
             MealListScreen(
                 uiState = mealsState.value,
                 title = viewModel.category,
                 searchQuery = searchQuery.value,
+                favoriteKeys = favoriteKeys.value,
                 onSearchQueryChange = viewModel::onSearchQueryChange,
                 onMealClick = { idMeal ->
                     navController.navigate(MealDetail(idMeal))
