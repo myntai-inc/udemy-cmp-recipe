@@ -6,7 +6,10 @@ import jp.myntai.udemy.recipe.data.model.Meal
 import jp.myntai.udemy.recipe.repository.FakeMealRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -101,16 +104,14 @@ class MealListViewModelTest {
         Meal(idMeal = "3", strMeal = "Pork Roast", strMealThumb = "https://example.com/3.png"),
     )
 
-    private suspend fun MealListViewModel.filteredNamesFor(query: String): List<String> {
-        onSearchQueryChange(query)
-        var names: List<String>? = null
-        filteredMealsState.test {
-            var state = awaitItem()
-            while (state !is UIState.Success) state = awaitItem()
-            names = state.data.map { it.strMeal }
-            cancelAndIgnoreRemainingEvents()
-        }
-        return names!!
+    /** Applies [query] and returns the names in the settled filtered list. */
+    private fun TestScope.filteredNamesFor(viewModel: MealListViewModel, query: String): List<String> {
+        backgroundScope.launch { viewModel.filteredMealsState.collect {} }
+        viewModel.onSearchQueryChange(query)
+        advanceUntilIdle()
+        val state = viewModel.filteredMealsState.value
+        assertIs<UIState.Success<List<Meal>>>(state)
+        return state.data.map { it.strMeal }
     }
 
     @Test
@@ -118,7 +119,7 @@ class MealListViewModelTest {
         repository.mealsToReturn = searchMeals
         val viewModel = createViewModel()
 
-        assertEquals(listOf("Beef Pie", "Beef Stew", "Pork Roast"), viewModel.filteredNamesFor(""))
+        assertEquals(listOf("Beef Pie", "Beef Stew", "Pork Roast"), filteredNamesFor(viewModel, ""))
     }
 
     @Test
@@ -126,7 +127,7 @@ class MealListViewModelTest {
         repository.mealsToReturn = searchMeals
         val viewModel = createViewModel()
 
-        assertEquals(listOf("Beef Pie", "Beef Stew", "Pork Roast"), viewModel.filteredNamesFor("   "))
+        assertEquals(listOf("Beef Pie", "Beef Stew", "Pork Roast"), filteredNamesFor(viewModel, "   "))
     }
 
     @Test
@@ -134,7 +135,7 @@ class MealListViewModelTest {
         repository.mealsToReturn = searchMeals
         val viewModel = createViewModel()
 
-        assertEquals(listOf("Beef Pie", "Beef Stew"), viewModel.filteredNamesFor("bEEF"))
+        assertEquals(listOf("Beef Pie", "Beef Stew"), filteredNamesFor(viewModel, "bEEF"))
     }
 
     @Test
@@ -142,7 +143,7 @@ class MealListViewModelTest {
         repository.mealsToReturn = searchMeals
         val viewModel = createViewModel()
 
-        assertEquals(listOf("Beef Stew"), viewModel.filteredNamesFor("ste"))
+        assertEquals(listOf("Beef Stew"), filteredNamesFor(viewModel, "ste"))
     }
 
     @Test
@@ -150,6 +151,6 @@ class MealListViewModelTest {
         repository.mealsToReturn = searchMeals
         val viewModel = createViewModel()
 
-        assertEquals(emptyList(), viewModel.filteredNamesFor("chicken"))
+        assertEquals(emptyList(), filteredNamesFor(viewModel, "chicken"))
     }
 }
