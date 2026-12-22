@@ -8,9 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -35,7 +37,9 @@ fun MealListScreen(
     uiState: UIState<List<Meal>>,
     title: String,
     searchQuery: String,
+    categoryNames: List<String>,
     onSearchQueryChange: (String) -> Unit,
+    onCategorySelect: (String) -> Unit,
     onMealClick: (String) -> Unit,
     onBackClick: () -> Unit,
     onRetry: () -> Unit,
@@ -84,6 +88,18 @@ fun MealListScreen(
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                     )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(categoryNames, key = { it }) { name ->
+                            FilterChip(
+                                selected = name == title,
+                                onClick = { onCategorySelect(name) },
+                                label = { Text(text = name) },
+                            )
+                        }
+                    }
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
                         contentPadding = PaddingValues(12.dp),

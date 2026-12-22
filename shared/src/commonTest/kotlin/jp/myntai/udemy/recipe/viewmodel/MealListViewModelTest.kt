@@ -153,4 +153,19 @@ class MealListViewModelTest {
 
         assertEquals(emptyList(), filteredNamesFor(viewModel, "chicken"))
     }
+
+    @Test
+    fun `selectCategory loads the meals of the selected category`() = runTest {
+        val viewModel = createViewModel("Beef")
+        advanceUntilIdle()
+        repository.mealsToReturn = testMeals
+
+        viewModel.selectCategory("Chicken")
+        advanceUntilIdle()
+
+        assertEquals("Chicken", viewModel.selectedCategory.value)
+        val state = viewModel.mealsState.value
+        assertIs<UIState.Success<List<Meal>>>(state)
+        assertEquals(testMeals, state.data)
+    }
 }

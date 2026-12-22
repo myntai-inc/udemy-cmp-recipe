@@ -40,10 +40,45 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
             initialValue = UIState.Loading,
         )
 
+    private val _selectedCategory = MutableStateFlow(category)
+    val selectedCategory: StateFlow<String> = _selectedCategory.asStateFlow()
+
+    private val _categoryNames = MutableStateFlow<List<String>>(emptyList())
+
+    /** Categories to switch to from the list. Empty until loaded; the chips are optional. */
+    val categoryNames: StateFlow<List<String>> = _categoryNames.asStateFlow()
+
     private var loadMealsJob: Job? = null
 
     init {
         loadMeals()
+        loadCategoryNames()
+    }
+
+    fun selectCategory(name: String) {
+        _selectedCategory.value = name
+        viewModelScope.launch {
+            _mealsState.value = UIState.Loading
+            try {
+                _mealsState.value = UIState.Success(repository.getMealsByCategory(name))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _mealsState.value = UIState.Error(e.toUserFriendlyMessage())
+            }
+        }
+    }
+
+    private fun loadCategoryNames() {
+        viewModelScope.launch {
+            try {
+                _categoryNames.value = repository.getCategories().map { it.strCategory }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // The chips are optional; the meal list reports its own errors.
+            }
+        }
     }
 
     fun onSearchQueryChange(query: String) {
@@ -55,7 +90,7 @@ class MealListViewModel(savedStateHandle: SavedStateHandle, private val reposito
         loadMealsJob = viewModelScope.launch {
             _mealsState.value = UIState.Loading
             try {
-                val meals = repository.getMealsByCategory(category)
+                val meals = repository.getMealsByCategory(_selectedCategory.value)
                 _mealsState.value = UIState.Success(meals)
             } catch (e: CancellationException) {
                 throw e
