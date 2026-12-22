@@ -168,4 +168,21 @@ class MealListViewModelTest {
         val marked = searchMeals.filter { it.favoriteKey() in viewModel.favoriteKeys.value }
         assertEquals(listOf("Beef Stew"), marked.map { it.strMeal })
     }
+
+    @Test
+    fun `marks only the favorited meal when two meals share a name`() = runTest {
+        repository.mealsToReturn = listOf(
+            Meal(idMeal = "10", strMeal = "Pancakes", strMealThumb = "https://example.com/10.png"),
+            Meal(idMeal = "11", strMeal = "Pancakes", strMealThumb = "https://example.com/11.png"),
+        )
+        repository.addFavorite(
+            FavoriteMeal(idMeal = "10", strMeal = "Pancakes", strMealThumb = "https://example.com/10.png"),
+        )
+        val viewModel = createViewModel()
+        backgroundScope.launch { viewModel.favoriteKeys.collect {} }
+        advanceUntilIdle()
+
+        val marked = repository.mealsToReturn.filter { it.favoriteKey() in viewModel.favoriteKeys.value }
+        assertEquals(listOf("10"), marked.map { it.idMeal })
+    }
 }
